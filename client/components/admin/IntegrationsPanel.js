@@ -31,7 +31,7 @@ export default function IntegrationsPanel({ flags }) {
     <Card title="Integrations" actions={<button onClick={reload} disabled={loading} className="text-xs underline">{loading ? 'Checking…' : 'Run checks'}</button>}>
       {loading && !data ? <p className="flex items-center gap-2 text-sm text-ink/60"><Loader2 size={14} className="animate-spin" /> Checking connections…</p> : (
         <ul className="space-y-3 text-sm">
-          <Row ok={smtp?.ok} label="Email (SMTP)" detail={smtp?.ok ? `Connected · sending as ${smtp.from}` : smtp?.error} />
+          <Row ok={smtp?.ok} label={smtp?.paused ? 'Email (SMTP): paused' : 'Email (SMTP)'} detail={smtp?.ok ? `Connected · sending as ${smtp.from}` : smtp?.paused ? 'No emails are being sent. Set EMAIL_ENABLED=true in the server settings to turn email back on.' : smtp?.error} />
           <Row ok={rz?.ok} label="Razorpay payments" detail={rz?.ok ? `Keys valid · ${rz.mode === 'live' ? 'LIVE mode (real money)' : 'TEST mode (no real money)'}` : rz?.error} />
           <Row ok={rz?.webhook} label="Razorpay webhook" detail={rz?.webhook ? 'Secret set' : 'Not set. Add it after the site is live (see docs/INTEGRATIONS.md)'} />
           <Row ok={flags?.cloudinary} label="Image uploads (Cloudinary)" detail={flags?.cloudinary ? 'Configured' : 'Not configured: paste image links for now'} />

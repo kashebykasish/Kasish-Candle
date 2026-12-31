@@ -10,7 +10,7 @@ const { sweepExpiredOrders } = require('./services/orders');
     console.log(`KASHÉ API listening on :${env.PORT} (${env.NODE_ENV})`);
     console.log('Integrations:', JSON.stringify(env.has));
     // Live checks (non-blocking) so misconfigured credentials show up in the logs immediately
-    require('./services/email').verify().then((r) => console.log(`SMTP: ${r.ok ? 'connected' : `not ready – ${r.error}`}`));
+    require('./services/email').verify().then((r) => console.log(`SMTP: ${r.ok ? 'connected' : r.paused ? 'paused (EMAIL_ENABLED=false) – no emails will be sent' : `not ready – ${r.error}`}`));
     if (env.has.razorpay) {
       require('./services/payment').checkKeys()
         .then((r) => console.log(`Razorpay: keys valid (${r.mode} mode)`))

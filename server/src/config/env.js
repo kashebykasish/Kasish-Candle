@@ -28,6 +28,7 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   EMAIL_FROM: z.string().default('KASHÉ <no-reply@localhost>'),
+  EMAIL_ENABLED: z.enum(['true', 'false']).default('true'), // "false" pauses all outgoing email; SMTP settings are kept
   ADMIN_NOTIFY_EMAIL: z.string().optional(),
   SHIPROCKET_EMAIL: z.string().optional(),
   SHIPROCKET_PASSWORD: z.string().optional(),
@@ -62,6 +63,8 @@ if (env.isProd) {
   }
 }
 if (!env.JWT_SECRET) env.JWT_SECRET = 'dev-only-insecure-secret-change-me-0123456789';
+
+env.emailEnabled = env.EMAIL_ENABLED === 'true';
 
 env.has = {
   razorpay: !!(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET),

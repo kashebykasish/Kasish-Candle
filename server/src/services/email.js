@@ -22,6 +22,10 @@ function getTransport() {
  */
 async function send(to, { subject, html }) {
   if (!to) return { sent: false, reason: 'no recipient' };
+  if (!env.emailEnabled) {
+    if (!env.isTest) console.log(`[email] paused (EMAIL_ENABLED=false) – "${subject}" to ${to} was not sent`);
+    return { sent: false, reason: 'email-paused' };
+  }
   const t = getTransport();
   if (!t) {
     if (!env.isTest) console.warn(`[email] SMTP not configured – email "${subject}" to ${to} was NOT sent`);
@@ -38,6 +42,7 @@ async function send(to, { subject, html }) {
 
 /** Logs in to the SMTP server without sending anything. Returns { ok, error? }. */
 async function verify() {
+  if (!env.emailEnabled) return { ok: false, paused: true, error: 'Email sending is paused (EMAIL_ENABLED=false in the server settings).' };
   const t = getTransport();
   if (!t) return { ok: false, error: 'SMTP is not configured (SMTP_HOST, SMTP_USER and SMTP_PASS are required)' };
   try {
@@ -53,6 +58,7 @@ async function verify() {
 
 /** Sends a real email and reports the outcome (unlike send(), surfaces the error). */
 async function sendTest(to) {
+  if (!env.emailEnabled) return { ok: false, error: 'email sending is paused (EMAIL_ENABLED=false)' };
   const t = getTransport();
   if (!t) return { ok: false, error: 'SMTP is not configured' };
   try {
