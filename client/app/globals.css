@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-ivory text-ink font-sans antialiased; }
+  h1, h2, h3, h4 { @apply font-serif text-espresso; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-gold; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 px-8 py-3.5 text-xs uppercase tracking-luxe transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-espresso text-ivory hover:bg-ink; }
+  .btn-outline { @apply btn border border-espresso text-espresso hover:bg-espresso hover:text-ivory; }
+  .btn-gold { @apply btn bg-gold text-espresso hover:bg-beige; }
+  .input { @apply w-full border border-beige bg-white px-4 py-3 text-sm outline-none transition focus:border-gold; }
+  .label { @apply mb-1.5 block text-xs uppercase tracking-widest text-espresso/70; }
+  .field-error { @apply mt-1 text-xs text-red-700; }
+  .container-x { @apply mx-auto w-full max-w-7xl px-5 md:px-8; }
+  .eyebrow { @apply text-[11px] uppercase tracking-luxe text-gold; }
+  .skeleton { @apply animate-pulse bg-beige/50; }
+
+  /* Blog article typography */
+  .article { @apply text-[17px] leading-[1.85] text-ink/90; }
+  .article > * + * { @apply mt-6; }
+  .article h2 { @apply mt-12 font-serif text-3xl leading-snug text-espresso; }
+  .article h3 { @apply mt-10 font-serif text-2xl text-espresso; }
+  .article a { @apply text-espresso underline decoration-gold underline-offset-4 hover:text-gold; }
+  .article strong { @apply font-semibold text-espresso; }
+  .article ul { @apply list-disc space-y-2 pl-6 marker:text-gold; }
+  .article ol { @apply list-decimal space-y-2 pl-6 marker:text-gold; }
+  .article blockquote { @apply border-l-2 border-gold py-1 pl-6 font-serif text-2xl italic leading-relaxed text-espresso; }
+  .article img { @apply my-2 w-full; }
+  .article figure { @apply my-10; }
+  .article hr { @apply mx-auto my-12 w-16 border-gold; }
+
+  /* Brand loader */
+  .kashe-flame { transform-origin: 50% 90%; animation: kashe-flicker 1.6s ease-in-out infinite; }
+  .kashe-shimmer { animation: kashe-shimmer 1.6s ease-in-out infinite; }
+  @keyframes kashe-flicker {
+    0%, 100% { transform: scale(1, 1) rotate(0deg); opacity: 1; }
+    25% { transform: scale(0.96, 1.05) rotate(-2deg); opacity: 0.92; }
+    50% { transform: scale(1.03, 0.97) rotate(1.5deg); opacity: 1; }
+    75% { transform: scale(0.98, 1.03) rotate(-1deg); opacity: 0.95; }
+  }
+  @keyframes kashe-shimmer { 0%, 100% { opacity: 0.3; transform: scaleX(0.4); } 50% { opacity: 1; transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) { .kashe-flame, .kashe-shimmer { animation: none; } }
+}
