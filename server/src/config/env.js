@@ -1,5 +1,12 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
+const fs = require('fs');
 const { z } = require('zod');
+
+/** Writes synchronously so the message is never lost when the process exits straight after (e.g. on Render). */
+function fail(lines) {
+  fs.writeSync(2, `\n[startup] ${lines.join('\n[startup] ')}\n\n`);
+  process.exit(1);
+}
 
 const schema = z.object({
   NODE_ENV: z.string().default('development'),
@@ -29,12 +36,30 @@ const schema = z.object({
   ADMIN_PASSWORD: z.string().optional(),
 });
 
-const env = schema.parse(process.env);
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) {
+  fail(['Invalid environment variables:', ...parsed.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`)]);
+}
+const env = parsed.data;
 env.isProd = env.NODE_ENV === 'production';
 env.isTest = env.NODE_ENV === 'test';
 
-if (env.isProd && (!env.JWT_SECRET || env.JWT_SECRET.length < 32)) {
-  throw new Error('JWT_SECRET must be set to at least 32 characters in production');
+if (env.isProd) {
+  const problems = [];
+  if (!process.env.MONGODB_URI) problems.push('MONGODB_URI is not set (paste your MongoDB Atlas connection string).');
+  else if (!/^mongodb(\+srv)?:\/\//.test(env.MONGODB_URI)) problems.push('MONGODB_URI must start with mongodb+srv:// or mongodb://');
+  else if (/<db_password>|<password>/i.test(env.MONGODB_URI)) problems.push('MONGODB_URI still contains the <db_password> placeholder; replace it with the real password.');
+  if (!env.JWT_SECRET) problems.push('JWT_SECRET is not set.');
+  else if (env.JWT_SECRET.length < 32) problems.push(`JWT_SECRET is too short (${env.JWT_SECRET.length} characters; at least 32 required).`);
+  if (!process.env.CLIENT_URL) problems.push('CLIENT_URL is not set (your website address, e.g. https://kashe-store.vercel.app).');
+  else if (/\/$/.test(env.CLIENT_URL.trim())) problems.push('CLIENT_URL must not end with "/".');
+  if (problems.length) {
+    fail([
+      'The server cannot start because of missing or invalid settings:',
+      ...problems.map((p) => `  - ${p}`),
+      'Add them in Render > your service > Environment, then save (Render redeploys automatically).',
+    ]);
+  }
 }
 if (!env.JWT_SECRET) env.JWT_SECRET = 'dev-only-insecure-secret-change-me-0123456789';
 

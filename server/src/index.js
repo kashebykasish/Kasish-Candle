@@ -26,6 +26,14 @@ const { sweepExpiredOrders } = require('./services/orders');
   process.on('SIGTERM', shutdown);
   process.on('SIGINT', shutdown);
 })().catch((e) => {
-  console.error('Failed to start:', e.message);
+  const msg = String(e?.message || e);
+  const hints = [];
+  if (/bad auth|authentication failed/i.test(msg)) hints.push('MongoDB rejected the username/password in MONGODB_URI. Check the password (Atlas > Database Access).');
+  if (/ServerSelection|ReplicaSetNoPrimary|timed out|ETIMEDOUT|whitelist|not authorized to access/i.test(e?.name + msg)) {
+    hints.push('Could not reach MongoDB Atlas. In Atlas > Network Access add 0.0.0.0/0 (Allow access from anywhere): Render has no fixed IP.');
+  }
+  if (/querySrv|ENOTFOUND/i.test(msg)) hints.push('The cluster address in MONGODB_URI could not be found. Copy the connection string again from Atlas > Connect > Drivers.');
+  if (/ECONNREFUSED 127\.0\.0\.1/.test(msg)) hints.push('MONGODB_URI points to this machine (localhost). Set it to your Atlas connection string.');
+  require('fs').writeSync(2, `\n[startup] Failed to start: ${msg}\n${hints.map((h) => `[startup] Hint: ${h}\n`).join('')}\n`);
   process.exit(1);
 });
